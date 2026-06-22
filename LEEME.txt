@@ -1,0 +1,94 @@
+TABLERO KPI — Prototipo en Streamlit
+=====================================
+
+QUÉ ES ESTO
+-----------
+Un programa hecho 100% en Python que lee tu Excel semanal (2 hojas:
+Config_KPI y Datos_Diarios) y muestra un tablero interactivo en el
+navegador. Tú mismo puedes leer y modificar cualquiera de estos archivos.
+
+ARCHIVOS
+--------
+  app.py         -> la pantalla (lo que se ve). Pestañas: Resumen, Procesos,
+                     Comparativo, Desviaciones, Ranking.
+  datos.py        -> lee el Excel y junta las 2 hojas en una sola tabla.
+  calculos.py     -> calcula semáforos, % cumplimiento, y el texto del resumen.
+  base_datos.py   -> guarda el historial de cargas (archivo tablero.db, se
+                     crea solo la primera vez que ejecutas el programa).
+  requirements.txt -> lista de librerías que hay que instalar.
+  .streamlit/config.toml -> define el tema oscuro (colores de fondo, acento).
+                     Si quieres cambiar el color principal, abre ese archivo
+                     y reemplaza el código de color (ej: "#2FA8C4").
+
+SOBRE EL ESTILO VISUAL (tema oscuro tipo sala de control)
+------------------------------------------------------------
+El aspecto oscuro viene de 2 lugares:
+  1) .streamlit/config.toml -> el tema base de Streamlit (fondo, texto, acento)
+  2) El bloque de CSS al inicio de app.py (busca la palabra "Estilo visual")
+     -> ahí están los detalles finos: las tarjetas con borde de color, la
+     fuente de los números, las pestañas en mayúscula.
+Ninguno de los dos es código Python "de lógica" — son solo apariencia. Puedes
+cambiar colores sin miedo a romper los cálculos del programa.
+
+CÓMO INSTALAR (primera vez)
+----------------------------
+1. Asegúrate de tener Python instalado (3.9 o más nuevo).
+2. Abre una terminal en esta carpeta.
+3. Ejecuta:
+
+     pip install -r requirements.txt
+
+   Esto instala Streamlit, pandas, openpyxl y plotly. Solo se hace una vez
+   (o cuando agregues una librería nueva).
+
+CÓMO EJECUTAR
+-------------
+En la terminal, dentro de esta carpeta, ejecuta:
+
+     streamlit run app.py
+
+Se abrirá automáticamente una pestaña en tu navegador (normalmente en
+http://localhost:8501). Si no se abre sola, copia esa dirección y pégala
+en el navegador.
+
+Para detener el programa: vuelve a la terminal y presiona Ctrl + C.
+
+CÓMO USARLO
+-----------
+1. Sube el Excel con las 2 hojas (Config_KPI y Datos_Diarios).
+2. El programa calcula todo solo y muestra las pestañas.
+3. El "Resumen automático del turno" (pestaña Resumen) NO necesita que
+   escribas nada primero: mira los indicadores en rojo y los describe solo,
+   ordenados de mayor a menor diferencia respecto al plan.
+   El resumen separa esto en 2 párrafos para no mezclar cosas distintas:
+     - "Producción": problemas de cantidad/volumen (toneladas, m3, gpl).
+     - "Factores y relaciones": problemas de eficiencia (kWh/Ton, Fc.,
+       y otras relaciones químicas que ya vienen normalizadas por
+       tonelada, así que se comparan directo contra su propio plan, sin
+       mezclarlas con cuánto se produjo).
+   ¿Cómo sabe el programa cuál es cuál? Mira la UNIDAD del indicador: si
+   tiene un "/" (ej. kwh/Ton) o es un "%", es un factor; si es una unidad
+   simple (ton, m3, gpl), es producción. Esa regla está en la función
+   categoria_kpi() de calculos.py, por si quieres ajustarla.
+4. Si quieres agregar causa raíz, plan de acción y responsable a alguno de
+   esos problemas, ve a la pestaña "Desviaciones" y créala con el mismo
+   título. Desde ese momento, el resumen automático usará TU versión (con
+   causa raíz) en lugar de la detección automática para esa categoría.
+5. La próxima semana, sube el Excel actualizado (mismo formato, fechas
+   nuevas) — queda guardado como una carga nueva, sin borrar las anteriores.
+6. En el menú de la izquierda puedes volver a ver cargas anteriores.
+
+REGLA IMPORTANTE
+-----------------
+Todas las fechas de la hoja "Datos_Diarios" deben ser del MISMO MES.
+Si mezclas, por ejemplo, fechas de mayo y junio en el mismo archivo, el
+programa rechaza la carga y te avisa cuál es el problema.
+
+SI ALGO FALLA
+--------------
+- "ModuleNotFoundError": te falta instalar alguna librería. Vuelve a
+  correr "pip install -r requirements.txt".
+- "Falta la hoja Config_KPI...": revisa que el Excel tenga exactamente
+  esas 2 hojas, con esos nombres exactos.
+- Si quieres empezar de cero (borrar todo el historial guardado), borra
+  el archivo "tablero.db" de esta carpeta y vuelve a ejecutar el programa.
